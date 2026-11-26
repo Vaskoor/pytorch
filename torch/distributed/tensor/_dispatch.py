@@ -209,6 +209,17 @@ class OpDispatcher:
     OpDispatcher and ShardingPropagator.
     """
 
+    # A custom op handler returns this to have its op dispatched as if it had no
+    # handler. Only dispatchDTensorOp (python_variable.cpp) recognizes it, so code
+    # that wraps a handler must return it unchanged. Handlers run before any
+    # sharding propagation, including register_sharding rules and context
+    # parallel's strategy overrides. A declining handler must not mutate args or
+    # kwargs: the C++ path computes the sharding cache key and the local results
+    # from its saved IValue stack, but runs Python sharding propagation on
+    # args/kwargs, so the two would disagree. A handler that re-dispatches its op
+    # must decline the nested call.
+    _custom_op_handler_fallthrough = object()
+
     def __init__(self) -> None:
         self.sharding_propagator = ShardingPropagator()
         # NOTE: must stay in sync with is_random_op in
