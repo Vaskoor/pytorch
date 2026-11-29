@@ -2451,6 +2451,26 @@ def serialTest(condition=True):
         return fn
     return decorator
 
+def serialTestFile():
+    """
+    The value of `pytestmark` in a test file whose tests all run serially.  Requires pytest
+    """
+    return [pytest.mark.serial] if has_pytest else []
+
+def subprocessTestFile():
+    """
+    The value of `pytestmark` in a test file whose tests each need a process of their own:
+    a runner gives such a file --subprocess.  Requires pytest
+    """
+    return [pytest.mark.subprocess] if has_pytest else []
+
+def skipTestFileIfTorchDynamo(msg):
+    """
+    The value of `pytestmark` in a test file none of whose tests run with Dynamo around
+    them (PYTORCH_TEST_WITH_DYNAMO): skipIfTorchDynamo for a whole file.  Requires pytest
+    """
+    return [pytest.mark.skipif(TEST_WITH_TORCHDYNAMO, reason=msg)] if has_pytest else []
+
 def unMarkDynamoStrictTest(cls=None):
     def decorator(cls):
         cls.dynamo_strict = False
