@@ -1229,9 +1229,9 @@ def _foreach_lerp_scalar(
     def cast_weight(dtype: torch.dtype) -> float | complex:
         if isinstance(weight, complex) and not dtype.is_complex:
             if weight.imag != 0:
-                return torch.tensor(weight, dtype=dtype).item()
-            return torch.tensor(weight.real, dtype=dtype).item()
-        return torch.tensor(weight, dtype=dtype).item()
+                return torch.tensor(weight, dtype=dtype, device="cpu").item()
+            return torch.tensor(weight.real, dtype=dtype, device="cpu").item()
+        return torch.tensor(weight, dtype=dtype, device="cpu").item()
 
     def use_high_formula(dtype: torch.dtype) -> bool:
         casted_weight = cast_weight(dtype)

@@ -686,9 +686,16 @@ def promote_constants(
             and ex.get_device_or_error().type in ("cpu", "mps")
         )
     ):
-        _round_scalar = lambda v: torch.tensor(v, dtype=tensor_dtype).item()  # noqa: E731
+
+        def _round_scalar(v):
+            # This tensor only rounds a known Python scalar on the host.
+            # With an accelerator default, FakeTensor can drop the value
+            # during the device transfer, leaving item() with a symbol.
+            return torch.tensor(v, dtype=tensor_dtype, device="cpu").item()
     else:
-        _round_scalar = lambda v: v  # noqa: E731
+
+        def _round_scalar(v):
+            return v
 
     out = []
     for x in inputs:
@@ -4660,7 +4667,7 @@ def tensor(data, *, dtype=None, device=None, layout=None, pin_memory=False):
 
     elif isinstance(data, (float, int)):
         if _truncate_fp and isinstance(data, float):
-            data = torch.tensor(data, dtype=dtype).item()
+            data = torch.tensor(data, dtype=dtype, device="cpu").item()
 
         def inner_fn(index):
             return ops.constant(data, dtype)
